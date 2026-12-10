@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e .
+      - name: Run common infrastructure unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: Run the conformance suite
+        run: python -m unittest discover -s src/harness_sdk/conformance -t src -v
+      - name: The suite must be 955 tests, not merely green
+        run: |
+          out=$(python -m unittest discover -s src/harness_sdk/conformance -t src 2>&1)
+          echo "$out" | tail -3
+          echo "$out" | grep -qE '^Ran 955 tests' || {
+            echo "::error::expected 955 tests; a smaller green run has lost content"
+            exit 1
+          }
+      - name: Non-compliant adapters must fail
+        run: |
+          set +e
+          out=$(python -m unittest harness_sdk.conformance.noncompliant_training_bridge 2>&1)
+          status=$?
+          set -e
+          echo "$out" | tail -3
+          if [ "$status" -eq 0 ]; then
+            echo "::error::non-compliant adapter passed; the conformance check is not checking"
+            exit 1
+          fi
+          # A non-zero exit is not enough on its own. An import error, a rename, or a
+          # module declaring no tests also exits non-zero, and each would read here as a
+          # successful rejection. Demand a *failure* and no errors — which is what a
+          # fixture rejecting a bad adapter actually produces, and what a broken red case
+          # does not. `conformance/test_red_case_modules.py` asserts the same property for
+          # every red module, in-suite.
+          if ! echo "$out" | grep -qE '^FAILED \(failures=[1-9]'; then
+            echo "::error::red case did not fail by assertion; an error or an empty run is not a rejection"
+            exit 1
+          fi
+          if echo "$out" | grep -q 'errors='; then
+            echo "::error::red case raised; a broken red case is not a discriminating one"
+            exit 1
+          fi
+          echo "non-compliant adapter correctly failed"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ruff==0.16.3
+      - run: ruff check .
+
+  type-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install mypy==2.3.0
+      - run: mypy src/harness_sdk
+
+  leak-gate:
+    runs-on: ubuntu-latest
+    env:
+      INTERNAL_MARKERS: 'internal:begin|internal:end'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: README must not contain internal release markers
+        run: |
+          if grep -nEi -e "$INTERNAL_MARKERS" -- README.md; then
+            echo "::error::README contains internal-only release content"
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "::error::README leak scan failed"
+              exit "$status"
+            fi
+          fi
+          echo "README carries no internal release markers"
+      - name: No vendor-internal references may ship
+        env:
+          LEAK_PATTERN: ${{ secrets.LEAK_PATTERN }}
+        # The pattern lives in a secret, not in this file. It is a list of one
+        # vendor's internal codenames, so committing it here would publish the
+        # very index this gate exists to keep out of the package.
+        #
+        # Set it to an extended-regex alternation. Do not wrap terms in \b:
+        # a word boundary will not match an identifier like <term>_today, which
+        # is how a leak once survived four rounds of scrubbing.
+        run: |
+          if [ -z "$LEAK_PATTERN" ]; then
+            echo "::warning::LEAK_PATTERN secret is not set; leak gate skipped"
+            exit 0
+          fi
+          if grep -rnIiE -e "$LEAK_PATTERN" -- src/ README.md CHANGELOG.md LICENSE; then
+            echo "::error::vendor-internal reference found"
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "::error::vendor-internal leak scan failed"
+              exit "$status"
+            fi
+          fi
+          echo "leak gate clean"
+      - name: Build wheel for artifact leak scan
+        run: |
+          python -m pip install build
+          python -m build --wheel
+      - name: Wheel metadata must not contain internal release markers
+        run: |
+          metadata="$RUNNER_TEMP/wheel-METADATA"
+          unzip -p dist/*.whl '*.dist-info/METADATA' > "$metadata"
+          if [ ! -s "$metadata" ]; then
+            echo "::error::wheel METADATA was not found"
+            exit 1
+          fi
+          if grep -nEi -e "$INTERNAL_MARKERS" -- "$metadata"; then
+            echo "::error::wheel METADATA contains internal-only release content"
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "::error::wheel METADATA leak scan failed"
+              exit "$status"
+            fi
+          fi
+          echo "wheel METADATA carries no internal release markers"
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: py.typed and the conformance kit must be inside the wheel
+        run: |
+          python -c "
+          import zipfile, glob
+          names = zipfile.ZipFile(glob.glob('dist/*.whl')[0]).namelist()
+          assert any(n.endswith('py.typed') for n in names), 'py.typed missing from wheel'
+          assert any('/conformance/base.py' in n for n in names), 'conformance kit missing from wheel'
+          print(f'wheel OK: {len(names)} files')
+          "

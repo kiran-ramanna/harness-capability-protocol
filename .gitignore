@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+.DS_Store
+.idea/
+.vscode/
+
+# Agent session scratch notes - never ship
+.github/session-state/
+
+# hcp-repro dataset downloads (pinned in repro/datasets.json)
+repro/.cache/
+# hcp-repro tier-1 inputs (recorded runs; publishing them is a separate decision)
+repro/cassettes/

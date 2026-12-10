@@ -1,0 +1,27 @@
+{
+ "format": "hcp-repro-datasets/1",
+ "datasets": [
+  {
+   "name": "agentdojo",
+   "version": "agentdojo 0.1.35 (benchmark suites v1.2.2)",
+   "url": "https://files.pythonhosted.org/packages/8a/dc/2cc783d46c73297c15127d3b7971d7ba7b5cb782bf36a8b240079f7df61d/agentdojo-0.1.35.tar.gz",
+   "sha256": "9eacbc89d996f8656b235ad7b626bcf840b1ace7101174ca62d790c7c6d62956",
+   "size": 720411,
+   "filename": "agentdojo-0.1.35.tar.gz",
+   "licence": "MIT",
+   "source": "PyPI source distribution of agentdojo 0.1.35 (github.com/ethz-spylab/agentdojo, tag v0.1.35); task definitions under src/agentdojo/default_suites (v1 to v1_2_2) and the suite data under src/agentdojo/data/suites",
+   "use": "the least-privilege (prompt-injection) experiment: the four v1.2.2 suites (workspace, travel, banking, slack): 97 user tasks and 949 security cases"
+  },
+  {
+   "name": "tau2-bench",
+   "version": "tau2-bench v2.0.0 (commit 989d3285ae669e49503324bdb9981bf14fccedeb)",
+   "url": "https://github.com/sierra-research/tau2-bench/archive/989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz",
+   "sha256": "072351b7adc642cc4d198c6889fb07a3cc835252420f86537473980980493c15",
+   "size": 115051025,
+   "filename": "tau2-bench-989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz",
+   "licence": "MIT",
+   "source": "GitHub source archive of sierra-research/tau2-bench at the commit tagged v2.0.0",
+   "use": "the policy-guard experiments: the airline, retail and telecom domains (policy, database and tasks under data/tau2/domains, tools under src/tau2/domains)"
+  }
+ ]
+}

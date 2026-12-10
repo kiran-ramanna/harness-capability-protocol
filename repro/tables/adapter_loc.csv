@@ -1,0 +1,12 @@
+Component,Kind,Files,Lines,Code
+codex,harness adapter,3,433,369
+crush,harness adapter,2,360,309
+gemini,harness adapter,2,413,352
+hermes,harness adapter,3,304,256
+langgraph,harness adapter,3,383,322
+mini_swe_agent,harness adapter,2,322,275
+openclaw,harness adapter,4,328,285
+opencode,harness adapter,2,252,209
+strands,harness adapter,3,335,283
+shared SDK,shared,7,2123,1828
+test support,shared,2,438,392

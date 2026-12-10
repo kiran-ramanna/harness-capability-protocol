@@ -1,0 +1,117 @@
+== hcp-repro VERIFY: clean copy, fresh virtual environment ==
+started 2026-11-26T04:42:54Z
+copied: src tests tools repro (without .cache) pyproject.toml README.md LICENSE SPEC.md CHANGELOG.md CONTRIBUTING.md
+files in the copy: 185
+
+$ <python3.12> -m venv <work>/venv
+[exit 0]
+
+$ python --version
+Python 3.12.15
+[exit 0]
+
+$ timeout 600 python -m pip install --quiet <work>/clean
+[exit 0]
+
+$ python -m pip list --format=freeze
+harness-capability-protocol==0.13.0
+pip==25.0.1
+[exit 0]
+
+$ which hcp-repro
+<work>/venv/bin/hcp-repro
+[exit 0]
+
+$ timeout 60 hcp-repro list
+tier 0: kit_summary: conformance kit: tests and outcomes per suite
+tier 0: binding_matrix_fake: binding conformance matrix: the fake harness and its broken fixtures
+tier 0: adapter_loc: adapter lines of code per harness (tools/adapter_loc.py)
+tier 1: no tier-1 targets registered yet (the cassettes come with the AgentDojo and tau2-bench runs)
+tier 2: no tier-2 targets registered yet
+[exit 0]
+
+$ timeout 1800 hcp-repro fetch
+hcp-repro fetch: started 2026-11-26T04:43:15Z
+hcp-repro: harness-capability-protocol 0.13.0, Python 3.12.15 (CPython), Linux x86_64
+[agentdojo] agentdojo 0.1.35 (benchmark suites v1.2.2): https://files.pythonhosted.org/packages/8a/dc/2cc783d46c73297c15127d3b7971d7ba7b5cb782bf36a8b240079f7df61d/agentdojo-0.1.35.tar.gz
+[agentdojo]   downloaded: repro/.cache/agentdojo/agentdojo-0.1.35.tar.gz (720411 bytes, sha256 9eacbc89d996f8656b235ad7b626bcf840b1ace7101174ca62d790c7c6d62956 verified)
+[agentdojo]   unpacked: repro/.cache/agentdojo/src
+[tau2-bench] tau2-bench v2.0.0 (commit 989d3285ae669e49503324bdb9981bf14fccedeb): https://github.com/sierra-research/tau2-bench/archive/989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz
+[tau2-bench]   downloaded: repro/.cache/tau2-bench/tau2-bench-989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz (115051025 bytes, sha256 072351b7adc642cc4d198c6889fb07a3cc835252420f86537473980980493c15 verified)
+[tau2-bench]   unpacked: repro/.cache/tau2-bench/src
+hcp-repro fetch: finished 2026-11-26T04:43:53Z, exit 0
+[exit 0]
+
+$ timeout 600 hcp-repro fetch
+hcp-repro fetch: started 2026-11-26T04:43:54Z
+hcp-repro: harness-capability-protocol 0.13.0, Python 3.12.15 (CPython), Linux x86_64
+[agentdojo] agentdojo 0.1.35 (benchmark suites v1.2.2): https://files.pythonhosted.org/packages/8a/dc/2cc783d46c73297c15127d3b7971d7ba7b5cb782bf36a8b240079f7df61d/agentdojo-0.1.35.tar.gz
+[agentdojo]   cached copy reused: repro/.cache/agentdojo/agentdojo-0.1.35.tar.gz (720411 bytes, sha256 9eacbc89d996f8656b235ad7b626bcf840b1ace7101174ca62d790c7c6d62956 verified)
+[agentdojo]   already unpacked: repro/.cache/agentdojo/src
+[tau2-bench] tau2-bench v2.0.0 (commit 989d3285ae669e49503324bdb9981bf14fccedeb): https://github.com/sierra-research/tau2-bench/archive/989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz
+[tau2-bench]   cached copy reused: repro/.cache/tau2-bench/tau2-bench-989d3285ae669e49503324bdb9981bf14fccedeb.tar.gz (115051025 bytes, sha256 072351b7adc642cc4d198c6889fb07a3cc835252420f86537473980980493c15 verified)
+[tau2-bench]   already unpacked: repro/.cache/tau2-bench/src
+hcp-repro fetch: finished 2026-11-26T04:43:54Z, exit 0
+[exit 0]
+
+$ timeout 1800 hcp-repro run --tier 0
+hcp-repro run --tier 0: started 2026-11-26T04:43:55Z
+hcp-repro: harness-capability-protocol 0.13.0, Python 3.12.15 (CPython), Linux x86_64
+[kit_summary] conformance kit: tests and outcomes per suite: 29 rows in 88.1 s
+[kit_summary]   wrote repro/tables/kit_summary.md sha256 ca294fc74627e1a4348e2aa787195d30f88fc966b944b460a7abe8a5be733fff
+[kit_summary]   wrote repro/tables/kit_summary.csv sha256 e767ecbc1868e2c55f4ec40cc8c4bc59f113205c75619ff5dd5920055baf9ce4
+[binding_matrix_fake] binding conformance matrix: the fake harness and its broken fixtures: 9 rows in 48.3 s
+[binding_matrix_fake]   wrote repro/tables/binding_matrix_fake.md sha256 ab0f32dca8833a117ca0d35cebb2a9d2825823b5834dbddfff5472360e61288d
+[binding_matrix_fake]   wrote repro/tables/binding_matrix_fake.csv sha256 600fba4b39de312935f11346ee7d5c976f9567b0f55f9f6f346e4ace78e36bee
+[adapter_loc] adapter lines of code per harness (tools/adapter_loc.py): 11 rows in 0.1 s
+[adapter_loc]   wrote repro/tables/adapter_loc.md sha256 fbfedbe2d3d44e5587f84409fa518491a83afb67e541236d87ed9c0033bc4880
+[adapter_loc]   wrote repro/tables/adapter_loc.csv sha256 9e10f76c6c5aa768ac712f4fe79b3ee6cad74ec0b5f46ea8a4a690b153a26495
+hcp-repro run --tier 0: 3 target(s), finished 2026-11-26T04:46:11Z, exit 0
+[exit 0]
+
+$ timeout 1800 hcp-repro run --tier 0 --out <work>/run2/tables
+hcp-repro run --tier 0: started 2026-11-26T04:46:12Z
+hcp-repro: harness-capability-protocol 0.13.0, Python 3.12.15 (CPython), Linux x86_64
+[kit_summary] conformance kit: tests and outcomes per suite: 29 rows in 88.5 s
+[kit_summary]   wrote kit_summary.md sha256 ca294fc74627e1a4348e2aa787195d30f88fc966b944b460a7abe8a5be733fff
+[kit_summary]   wrote kit_summary.csv sha256 e767ecbc1868e2c55f4ec40cc8c4bc59f113205c75619ff5dd5920055baf9ce4
+[binding_matrix_fake] binding conformance matrix: the fake harness and its broken fixtures: 9 rows in 48.2 s
+[binding_matrix_fake]   wrote binding_matrix_fake.md sha256 ab0f32dca8833a117ca0d35cebb2a9d2825823b5834dbddfff5472360e61288d
+[binding_matrix_fake]   wrote binding_matrix_fake.csv sha256 600fba4b39de312935f11346ee7d5c976f9567b0f55f9f6f346e4ace78e36bee
+[adapter_loc] adapter lines of code per harness (tools/adapter_loc.py): 11 rows in 0.0 s
+[adapter_loc]   wrote adapter_loc.md sha256 fbfedbe2d3d44e5587f84409fa518491a83afb67e541236d87ed9c0033bc4880
+[adapter_loc]   wrote adapter_loc.csv sha256 9e10f76c6c5aa768ac712f4fe79b3ee6cad74ec0b5f46ea8a4a690b153a26495
+hcp-repro run --tier 0: 3 target(s), finished 2026-11-26T04:48:29Z, exit 0
+[exit 0]
+
+== determinism: run 1 (repro/tables) vs run 2 ==
+9e10f76c6c5aa768ac712f4fe79b3ee6cad74ec0b5f46ea8a4a690b153a26495  adapter_loc.csv
+fbfedbe2d3d44e5587f84409fa518491a83afb67e541236d87ed9c0033bc4880  adapter_loc.md
+600fba4b39de312935f11346ee7d5c976f9567b0f55f9f6f346e4ace78e36bee  binding_matrix_fake.csv
+ab0f32dca8833a117ca0d35cebb2a9d2825823b5834dbddfff5472360e61288d  binding_matrix_fake.md
+e767ecbc1868e2c55f4ec40cc8c4bc59f113205c75619ff5dd5920055baf9ce4  kit_summary.csv
+ca294fc74627e1a4348e2aa787195d30f88fc966b944b460a7abe8a5be733fff  kit_summary.md
+IDENTICAL: 6 files byte-identical across the two runs
+
+$ timeout 60 hcp-repro run --tier 1
+hcp-repro run: no tier-1 targets registered yet (the cassettes come with the AgentDojo and tau2-bench runs)
+[exit 3]
+
+$ timeout 60 hcp-repro run --tier 2
+hcp-repro run: tier 2 needs an OpenAI-compatible endpoint: set HCP_REPRO_BASE_URL
+[exit 4]
+
+$ timeout 60 env HCP_REPRO_BASE_URL=http://127.0.0.1:9/v1 hcp-repro run --tier 2
+hcp-repro run: no tier-2 targets registered yet
+[exit 3]
+
+$ timeout 900 python -m unittest discover -s tests -t .
+.................s..................................................
+----------------------------------------------------------------------
+Ran 68 tests in 8.484s
+
+OK (skipped=1)
+[exit 0]
+
+finished 2026-11-26T04:48:41Z
+script exit 0

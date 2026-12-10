@@ -1,0 +1,8 @@
+{
+  "id": "hcp-adapter",
+  "name": "HCP adapter",
+  "description": "HCP binding decisions for every tool call",
+  "categories": ["other"],
+  "activation": {"onStartup": true},
+  "configSchema": {"type": "object", "additionalProperties": false}
+}

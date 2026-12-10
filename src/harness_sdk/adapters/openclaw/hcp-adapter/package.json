@@ -1,0 +1,7 @@
+{
+  "name": "hcp-adapter",
+  "version": "0.1.0",
+  "type": "module",
+  "peerDependencies": {"openclaw": "2026.9.7"},
+  "openclaw": {"extensions": ["./index.ts"], "compat": {"pluginApi": ">=2026.9.7"}}
+}

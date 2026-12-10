@@ -1,0 +1,5 @@
+name: hcp_adapter
+version: 0.1.0
+description: HCP adapter (every tool call is decided by the HCP decision service at HCP_DECIDE_URL)
+author: harness-capability-protocol
+provides_hooks: [pre_tool_call, post_tool_call, transform_tool_result, pre_llm_call]
